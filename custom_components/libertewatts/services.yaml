@@ -1,0 +1,23 @@
+accept_challenge:
+  fields:
+    challenge_id:
+      required: true
+      example: "2060"
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: libertewatts
+
+remove_challenge:
+  fields:
+    challenge_id:
+      required: true
+      example: "2060"
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: libertewatts

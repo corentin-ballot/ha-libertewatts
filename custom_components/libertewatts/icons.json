@@ -1,0 +1,24 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "challenge_running": { "default": "mdi:transmission-tower-off", "state": { "on": "mdi:transmission-tower" } }
+    },
+    "sensor": {
+      "next_challenge": { "default": "mdi:lightning-bolt" },
+      "next_joined_challenge": { "default": "mdi:check-decagram" },
+      "pending_challenges": { "default": "mdi:alert-decagram" },
+      "streak": { "default": "mdi:fire" },
+      "points": { "default": "mdi:star-circle" },
+      "challenges_joined": { "default": "mdi:flag-checkered" },
+      "challenges_validated": { "default": "mdi:check-circle" },
+      "success_rate": { "default": "mdi:percent" }
+    },
+    "switch": {
+      "auto_accept": { "default": "mdi:robot", "state": { "off": "mdi:robot-off" } }
+    }
+  },
+  "services": {
+    "accept_challenge": { "service": "mdi:calendar-check" },
+    "remove_challenge": { "service": "mdi:calendar-remove" }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "domain": "libertewatts",
+  "name": "LibertéWatts (unofficial)",
+  "codeowners": ["@GITHUB_USER"],
+  "config_flow": true,
+  "dependencies": ["repairs"],
+  "documentation": "https://github.com/GITHUB_USER/ha-libertewatts",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/GITHUB_USER/ha-libertewatts/issues",
+  "loggers": ["custom_components.libertewatts"],
+  "requirements": [],
+  "version": "0.1.0"
+}

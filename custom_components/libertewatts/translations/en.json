@@ -1,0 +1,116 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to LibertéWatts",
+        "description": "Use the email and password of your LibertéWatts app account. The password is not stored: only a session token is kept.",
+        "data": { "email": "Email", "password": "Password" }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to LibertéWatts again",
+        "description": "The session of {account} is no longer valid. Enter your password to sign in again.",
+        "data": { "email": "Email", "password": "Password" }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong email or password.",
+      "cannot_connect": "Could not reach LibertéWatts. Try again later.",
+      "unknown": "Unexpected error, see the logs."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Signed in again.",
+      "wrong_account": "This is a different account than the one configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Auto-accept rules",
+        "data": {
+          "accept_hours": "Only challenges starting at these hours",
+          "min_lead_minutes": "Only if the challenge starts at least this long from now",
+          "scan_interval_minutes": "Check for new challenges every"
+        },
+        "data_description": {
+          "accept_hours": "Leave empty to accept challenges at any hour.",
+          "min_lead_minutes": "Joining more than 30 minutes ahead gives full points."
+        }
+      }
+    }
+  },
+  "selector": {
+    "accept_hours": {
+      "options": {
+        "0": "00:00", "1": "01:00", "2": "02:00", "3": "03:00", "4": "04:00", "5": "05:00",
+        "6": "06:00", "7": "07:00", "8": "08:00", "9": "09:00", "10": "10:00", "11": "11:00",
+        "12": "12:00", "13": "13:00", "14": "14:00", "15": "15:00", "16": "16:00", "17": "17:00",
+        "18": "18:00", "19": "19:00", "20": "20:00", "21": "21:00", "22": "22:00", "23": "23:00"
+      }
+    }
+  },
+  "issues": {
+    "auth_failed": {
+      "title": "LibertéWatts: sign-in needed",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Sign in to LibertéWatts again",
+            "description": "The session of {account} is no longer valid (password changed, signed out or expired). Challenges are not followed or accepted until you sign in again.",
+            "data": { "email": "Email", "password": "Password" }
+          }
+        },
+        "error": {
+          "invalid_auth": "Wrong email or password.",
+          "cannot_connect": "Could not reach LibertéWatts. Try again later.",
+          "unknown": "Unexpected error, see the logs.",
+          "wrong_account": "This is a different account than the one configured."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "challenge_running": { "name": "Challenge running" }
+    },
+    "sensor": {
+      "next_challenge": { "name": "Next challenge" },
+      "next_joined_challenge": { "name": "Next joined challenge" },
+      "pending_challenges": { "name": "Challenges to accept" },
+      "streak": { "name": "Streak" },
+      "points": { "name": "Points" },
+      "challenges_joined": { "name": "Challenges joined" },
+      "challenges_validated": { "name": "Challenges validated" },
+      "success_rate": { "name": "Success rate" }
+    },
+    "switch": {
+      "auto_accept": { "name": "Auto-accept challenges" }
+    }
+  },
+  "exceptions": {
+    "auth_failed": { "message": "The LibertéWatts session is no longer valid, sign in again." },
+    "update_failed": { "message": "Could not update LibertéWatts data: {error}" },
+    "no_entry": { "message": "No loaded LibertéWatts account." },
+    "several_entries": { "message": "Several LibertéWatts accounts: give config_entry_id." },
+    "accept_failed": { "message": "LibertéWatts refused to join this challenge (see the logs)." },
+    "remove_failed": { "message": "LibertéWatts refused to leave this challenge (see the logs)." }
+  },
+  "services": {
+    "accept_challenge": {
+      "name": "Join challenge",
+      "description": "Joins a LibertéWatts challenge.",
+      "fields": {
+        "challenge_id": { "name": "Challenge ID", "description": "The `id` attribute shown on the challenge sensors." },
+        "config_entry_id": { "name": "Account", "description": "Only needed with several accounts." }
+      }
+    },
+    "remove_challenge": {
+      "name": "Leave challenge",
+      "description": "Leaves a LibertéWatts challenge you joined.",
+      "fields": {
+        "challenge_id": { "name": "Challenge ID", "description": "The `id` attribute shown on the challenge sensors." },
+        "config_entry_id": { "name": "Account", "description": "Only needed with several accounts." }
+      }
+    }
+  }
+}
