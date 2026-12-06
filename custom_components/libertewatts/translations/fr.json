@@ -4,12 +4,18 @@
       "user": {
         "title": "Connexion à LibertéWatts",
         "description": "Utilise l'e-mail et le mot de passe de ton compte de l'app LibertéWatts. Le mot de passe n'est pas conservé : seul un jeton de session est stocké.",
-        "data": { "email": "E-mail", "password": "Mot de passe" }
+        "data": {
+          "email": "E-mail",
+          "password": "Mot de passe"
+        }
       },
       "reauth_confirm": {
         "title": "Se reconnecter à LibertéWatts",
         "description": "La session de {account} n'est plus valide. Saisis ton mot de passe pour te reconnecter.",
-        "data": { "email": "E-mail", "password": "Mot de passe" }
+        "data": {
+          "email": "E-mail",
+          "password": "Mot de passe"
+        }
       }
     },
     "error": {
@@ -42,10 +48,30 @@
   "selector": {
     "accept_hours": {
       "options": {
-        "0": "00h", "1": "01h", "2": "02h", "3": "03h", "4": "04h", "5": "05h",
-        "6": "06h", "7": "07h", "8": "08h", "9": "09h", "10": "10h", "11": "11h",
-        "12": "12h", "13": "13h", "14": "14h", "15": "15h", "16": "16h", "17": "17h",
-        "18": "18h", "19": "19h", "20": "20h", "21": "21h", "22": "22h", "23": "23h"
+        "0": "00h",
+        "1": "01h",
+        "2": "02h",
+        "3": "03h",
+        "4": "04h",
+        "5": "05h",
+        "6": "06h",
+        "7": "07h",
+        "8": "08h",
+        "9": "09h",
+        "10": "10h",
+        "11": "11h",
+        "12": "12h",
+        "13": "13h",
+        "14": "14h",
+        "15": "15h",
+        "16": "16h",
+        "17": "17h",
+        "18": "18h",
+        "19": "19h",
+        "20": "20h",
+        "21": "21h",
+        "22": "22h",
+        "23": "23h"
       }
     }
   },
@@ -57,7 +83,10 @@
           "confirm": {
             "title": "Se reconnecter à LibertéWatts",
             "description": "La session de {account} n'est plus valide (mot de passe changé, déconnexion ou expiration). Les défis ne sont plus suivis ni acceptés tant que tu ne te reconnectes pas.",
-            "data": { "email": "E-mail", "password": "Mot de passe" }
+            "data": {
+              "email": "E-mail",
+              "password": "Mot de passe"
+            }
           }
         },
         "error": {
@@ -71,45 +100,108 @@
   },
   "entity": {
     "binary_sensor": {
-      "challenge_running": { "name": "Défi en cours" }
+      "challenge_running": {
+        "name": "Défi en cours"
+      }
     },
     "sensor": {
-      "next_challenge": { "name": "Prochain défi" },
-      "next_joined_challenge": { "name": "Prochain défi accepté" },
-      "pending_challenges": { "name": "Défis à accepter" },
-      "streak": { "name": "Série en cours" },
-      "points": { "name": "Points" },
-      "challenges_joined": { "name": "Défis participés" },
-      "challenges_validated": { "name": "Défis validés" },
-      "success_rate": { "name": "Taux de réussite" }
+      "next_challenge": {
+        "name": "Prochain défi"
+      },
+      "next_joined_challenge": {
+        "name": "Prochain défi accepté"
+      },
+      "pending_challenges": {
+        "name": "Défis à accepter"
+      },
+      "streak": {
+        "name": "Série en cours"
+      },
+      "points": {
+        "name": "Points"
+      },
+      "challenges_joined": {
+        "name": "Défis participés"
+      },
+      "challenges_validated": {
+        "name": "Défis validés"
+      },
+      "success_rate": {
+        "name": "Taux de réussite"
+      }
     },
     "switch": {
-      "auto_accept": { "name": "Acceptation automatique" }
+      "auto_accept": {
+        "name": "Acceptation automatique"
+      }
+    },
+    "calendar": {
+      "challenges": {
+        "name": "Défis"
+      }
+    },
+    "todo": {
+      "upcoming_challenges": {
+        "name": "Défis à venir"
+      }
     }
   },
   "exceptions": {
-    "auth_failed": { "message": "La session LibertéWatts n'est plus valide, reconnecte-toi." },
-    "update_failed": { "message": "Impossible de mettre à jour LibertéWatts : {error}" },
-    "no_entry": { "message": "Aucun compte LibertéWatts chargé." },
-    "several_entries": { "message": "Plusieurs comptes LibertéWatts : indique config_entry_id." },
-    "accept_failed": { "message": "LibertéWatts a refusé l'inscription à ce défi (voir les journaux)." },
-    "remove_failed": { "message": "LibertéWatts a refusé la désinscription de ce défi (voir les journaux)." }
+    "auth_failed": {
+      "message": "La session LibertéWatts n'est plus valide, reconnecte-toi."
+    },
+    "update_failed": {
+      "message": "Impossible de mettre à jour LibertéWatts : {error}"
+    },
+    "no_entry": {
+      "message": "Aucun compte LibertéWatts chargé."
+    },
+    "several_entries": {
+      "message": "Plusieurs comptes LibertéWatts : indique config_entry_id."
+    },
+    "accept_failed": {
+      "message": "LibertéWatts a refusé l'inscription à ce défi (voir les journaux)."
+    },
+    "remove_failed": {
+      "message": "LibertéWatts a refusé la désinscription de ce défi (voir les journaux)."
+    },
+    "not_found": {
+      "message": "Défi inconnu (il n'est peut-être plus listé)."
+    },
+    "not_open": {
+      "message": "Ce défi a commencé ou est clos : on ne peut plus s'y inscrire ni s'en désinscrire."
+    },
+    "not_joined": {
+      "message": "Tu n'es pas inscrit à ce défi. Coche-le dans la liste Défis à venir pour t'inscrire."
+    }
   },
   "services": {
     "accept_challenge": {
       "name": "Rejoindre un défi",
       "description": "S'inscrit à un défi LibertéWatts.",
       "fields": {
-        "challenge_id": { "name": "ID du défi", "description": "L'attribut `id` affiché sur les capteurs de défi." },
-        "config_entry_id": { "name": "Compte", "description": "Seulement avec plusieurs comptes." }
+        "challenge_id": {
+          "name": "ID du défi",
+          "description": "L'attribut `id` affiché sur les capteurs de défi."
+        },
+        "config_entry_id": {
+          "name": "Compte",
+          "description": "Seulement avec plusieurs comptes."
+        }
       }
     },
     "remove_challenge": {
       "name": "Quitter un défi",
       "description": "Se désinscrit d'un défi LibertéWatts.",
       "fields": {
-        "challenge_id": { "name": "ID du défi", "description": "L'attribut `id` affiché sur les capteurs de défi." },
-        "config_entry_id": { "name": "Compte", "description": "Seulement avec plusieurs comptes." }
+        "challenge_id": {
+          "name": "ID du défi",
+          "description": "L'attribut `id` affiché sur les capteurs de défi."
+        },
+        "config_entry_id": {
+          "name": "Compte",
+          "description": "Seulement avec plusieurs comptes."
+        }
       }
     }
   }

@@ -15,6 +15,10 @@ Follow and join [LibertéWatts](https://www.libertewatts.fr/) electricity-saving
 | Challenges to accept | Number of upcoming challenges you have not joined, listed in attributes |
 | Challenge running | On while a challenge you joined is in progress — handy to drive heating or appliances |
 | Auto-accept challenges (switch) | Joins eligible challenges automatically |
+| Challenges (calendar) | Every listed challenge: ✅ joined, 🔔 to accept, 🏆 won, ⏭️ missed. **Deleting a joined event leaves the challenge** |
+| Upcoming challenges (to-do list) | One item per challenge you can still join: **tick to join, untick to leave** |
+
+A challenge you leave by hand (calendar, to-do list or action) is remembered: auto-accept will not join it again.
 
 - **Auto-accept rules** (integration options): allowed start hours, minimum lead time (joining more than 30 min ahead gives full points; default 35 min), polling period (default 30 min).
 - **Actions**: `libertewatts.accept_challenge` and `libertewatts.remove_challenge` (by challenge `id`, shown in the sensor attributes).
@@ -26,7 +30,7 @@ Follow and join [LibertéWatts](https://www.libertewatts.fr/) electricity-saving
 
 ### HACS
 
-1. HACS → ⋮ → *Custom repositories* → add `https://github.com/GITHUB_USER/ha-libertewatts`, type *Integration*.
+1. HACS → ⋮ → *Custom repositories* → add `https://github.com/corentin-ballot/ha-libertewatts`, type *Integration*.
 2. Install **LibertéWatts (unofficial)**, then restart Home Assistant.
 3. Settings → Devices & services → *Add integration* → **LibertéWatts**, and sign in with your app email and password.
 

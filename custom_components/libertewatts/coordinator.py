@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, tzinfo
+import json
 import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -74,6 +76,15 @@ class LwCoordinator(DataUpdateCoordinator[LwData]):
         self.api = api
         self.tz = tz
         self.auto_accept = False  # driven by the switch entity
+        # Challenges the user left by hand: auto-accept must not join them again.
+        self.declined: set[str] = set()
+        self._store: Store[list[str]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.declined")
+
+    async def async_load_declined(self) -> None:
+        self.declined = set(await self._store.async_load() or [])
+
+    def _save_declined(self) -> None:
+        self._store.async_delay_save(lambda: sorted(self.declined), 1)
 
     # ---- helpers ----------------------------------------------------------
     def parse_ts(self, value: str | None) -> datetime | None:
@@ -138,6 +149,15 @@ class LwCoordinator(DataUpdateCoordinator[LwData]):
                 return c
         return None
 
+    def is_open(self, challenge: dict[str, Any]) -> bool:
+        """Can still be joined or left (available and not started)."""
+        start = self.parse_ts(challenge.get("start"))
+        return (
+            challenge.get("stateErasure") == "AVAILABLE"
+            and start is not None
+            and start > dt_util.now()
+        )
+
     def find(self, challenge_id: str) -> dict[str, Any] | None:
         if not self.data:
             return None
@@ -170,6 +190,10 @@ class LwCoordinator(DataUpdateCoordinator[LwData]):
             ) from err
 
         ir.async_delete_issue(self.hass, DOMAIN, auth_issue_id(self.config_entry.entry_id))
+        known = {str(c.get("idErasure")) for c in challenges}
+        if self.declined - known:  # forget challenges no longer listed
+            self.declined &= known
+            self._save_declined()
         data = LwData(challenges=challenges, bootstrap=bootstrap)
         if self.auto_accept:
             await self._auto_accept(data)
@@ -199,6 +223,7 @@ class LwCoordinator(DataUpdateCoordinator[LwData]):
             start is not None
             and challenge.get("stateErasure") == "AVAILABLE"
             and not challenge.get("isUserErasure")
+            and str(challenge.get("idErasure")) not in self.declined
             and start - now >= lead
             and (not hours or start.astimezone(self.tz).hour in hours)
         )
@@ -208,13 +233,24 @@ class LwCoordinator(DataUpdateCoordinator[LwData]):
         for challenge in data.challenges:
             if self._eligible(challenge, now):
                 try:
-                    await self.async_accept(challenge)
+                    await self.async_accept(challenge, manual=False)
                 except LwAuthError:
                     raise
                 except LwError as err:
                     _LOGGER.warning("Auto-accept of %s failed: %s", challenge.get("idErasure"), err)
 
-    async def async_accept(self, challenge: dict[str, Any] | str) -> bool:
+    def _apply_response(self, challenge: dict[str, Any], text: str) -> None:
+        """The API answers with the updated challenge: merge it in place."""
+        try:
+            updated = json.loads(text) if text else None
+        except json.JSONDecodeError:
+            return
+        if isinstance(updated, dict) and str(updated.get("idErasure")) == str(
+            challenge.get("idErasure")
+        ):
+            challenge.update(updated)
+
+    async def async_accept(self, challenge: dict[str, Any] | str, manual: bool = True) -> bool:
         """Join a challenge. Fires an event on success."""
         if isinstance(challenge, str):
             challenge = self.find(challenge) or {"idErasure": challenge}
@@ -225,14 +261,29 @@ class LwCoordinator(DataUpdateCoordinator[LwData]):
             _LOGGER.warning("Joining challenge %s failed: %s %s", cid, status, text[:200])
             return False
         _LOGGER.info("Joined challenge %s (%s)", cid, challenge.get("start"))
+        self._apply_response(challenge, text)
         challenge["isUserErasure"] = True
+        if manual and cid in self.declined:
+            self.declined.discard(cid)
+            self._save_declined()
         self.hass.bus.async_fire(EVENT_CHALLENGE_ACCEPTED, self.summarize(challenge))
+        if manual and self.data:
+            self.async_update_listeners()
         return True
 
     async def async_remove(self, challenge_id: str) -> bool:
-        """Leave a challenge."""
+        """Leave a challenge; auto-accept will not join it again."""
         status, text = await self.api.async_unregister(challenge_id)
         ok = 200 <= status < 300
         if not ok:
             _LOGGER.warning("Leaving challenge %s failed: %s %s", challenge_id, status, text[:200])
-        return ok
+            return False
+        _LOGGER.info("Left challenge %s", challenge_id)
+        if challenge := self.find(challenge_id):
+            self._apply_response(challenge, text)
+            challenge["isUserErasure"] = False
+        self.declined.add(challenge_id)
+        self._save_declined()
+        if self.data:
+            self.async_update_listeners()
+        return True

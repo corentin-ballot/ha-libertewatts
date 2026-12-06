@@ -7,6 +7,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
@@ -15,7 +16,13 @@ from .const import API_TIME_ZONE, CONF_REFRESH_TOKEN, DOMAIN, auth_issue_id
 from .coordinator import LwCoordinator
 from .services import async_setup_services
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.CALENDAR,
+    Platform.SENSOR,
+    Platform.SWITCH,
+    Platform.TODO,
+]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -40,6 +47,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LwConfigEntry) -> bool:
     api = LwApi(async_get_clientsession(hass), entry.data[CONF_REFRESH_TOKEN], _token_updated)
     tz = await dt_util.async_get_time_zone(API_TIME_ZONE)
     coordinator = LwCoordinator(hass, entry, api, tz or dt_util.get_default_time_zone())
+    await coordinator.async_load_declined()
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -52,5 +60,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: LwConfigEntry) -> bool:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: LwConfigEntry) -> None:
-    """Drop a pending repair when the entry is deleted."""
+    """Drop the pending repair and stored data when the entry is deleted."""
     ir.async_delete_issue(hass, DOMAIN, auth_issue_id(entry.entry_id))
+    await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.declined").async_remove()

@@ -31,7 +31,7 @@ def _naive_paris(delta: timedelta) -> str:
 
 
 def make_challenges() -> list[dict]:
-    """One joined challenge running now, one open in 3 h, one open in 10 min."""
+    """Joined & running now, open in 3 h, open in 10 min, joined in 2 days."""
 
     def ch(cid, start, end, joined):
         return {
@@ -47,6 +47,7 @@ def make_challenges() -> list[dict]:
         }
 
     return [
+        ch("4", timedelta(days=2), timedelta(days=2, hours=1), True),
         ch("3", timedelta(minutes=10), timedelta(minutes=70), False),
         ch("2", timedelta(hours=3), timedelta(hours=4), False),
         ch("1", timedelta(minutes=-10), timedelta(minutes=50), True),
@@ -78,5 +79,7 @@ def lw_api(aioclient_mock):
     )
     aioclient_mock.get(CHALLENGES_URL, json={"content": make_challenges()})
     aioclient_mock.get(BOOTSTRAP_URL, json=BOOTSTRAP)
-    aioclient_mock.patch(f"{API_BASE}/erasures/add/currentUser/2", text="")
+    for cid in ("2", "3", "4"):
+        aioclient_mock.patch(f"{API_BASE}/erasures/add/currentUser/{cid}", text="")
+        aioclient_mock.patch(f"{API_BASE}/erasures/remove/currentUser/{cid}", text="")
     return aioclient_mock

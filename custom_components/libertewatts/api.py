@@ -180,12 +180,8 @@ class LwApi:
 
     async def async_register(self, challenge_id: str) -> tuple[int, str]:
         """Register the current user to a challenge."""
-        return await self._write(
-            f"/erasures/add/currentUser/{challenge_id}", ("PATCH", "POST", "PUT")
-        )
+        return await self._write(f"/erasures/add/currentUser/{challenge_id}", ("PATCH",))
 
     async def async_unregister(self, challenge_id: str) -> tuple[int, str]:
         """Unregister the current user from a challenge."""
-        return await self._write(
-            f"/erasures/remove/currentUser/{challenge_id}", ("PATCH", "DELETE", "POST")
-        )
+        return await self._write(f"/erasures/remove/currentUser/{challenge_id}", ("PATCH",))
