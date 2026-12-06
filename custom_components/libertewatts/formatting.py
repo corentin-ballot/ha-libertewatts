@@ -66,7 +66,9 @@ def title(challenge: dict[str, Any]) -> str:
     return str(challenge.get("title") or challenge.get("titleType") or "LibertéWatts").strip()
 
 
-def description(challenge: dict[str, Any], language: str | None, is_open: bool) -> str:
+def description(
+    challenge: dict[str, Any], language: str | None, leave_hint: bool = False
+) -> str:
     t = texts(language)
     key = status_key(challenge)
     lines = []
@@ -77,7 +79,7 @@ def description(challenge: dict[str, Any], language: str | None, is_open: bool) 
         lines.append(f"{t['gains']} : {challenge['gains']} {t['points']}")
     if challenge.get("numberParticipants"):
         lines.append(f"{t['participants']} : {challenge['numberParticipants']}")
-    if is_open and challenge.get("isUserErasure"):
+    if leave_hint and challenge.get("isUserErasure"):
         lines.append(t["leave_hint"])
     lines.append(f"ID : {challenge.get('idErasure')}")
     return "\n".join(lines)

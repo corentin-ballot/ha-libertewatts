@@ -59,7 +59,7 @@ class LwChallengeTodo(LwEntity, TodoListEntity):
                         else TodoItemStatus.NEEDS_ACTION
                     ),
                     due=start,
-                    description=fmt.description(ch, lang, True),
+                    description=fmt.description(ch, lang),
                 )
             )
         return items

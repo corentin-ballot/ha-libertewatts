@@ -54,7 +54,7 @@ class LwChallengeCalendar(LwEntity, CalendarEntity):
                     start=start,
                     end=end,
                     summary=f"{fmt.icon(ch)} {fmt.title(ch)}",
-                    description=fmt.description(ch, lang, c.is_open(ch)),
+                    description=fmt.description(ch, lang, leave_hint=c.is_open(ch)),
                     uid=str(ch.get("idErasure")),
                 )
             )
