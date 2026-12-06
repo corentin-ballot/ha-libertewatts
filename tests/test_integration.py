@@ -142,8 +142,10 @@ async def test_auth_failure_creates_repair_and_fix_flow_signs_in(
     aioclient_mock.get(BOOTSTRAP_URL, json=BOOTSTRAP)
 
     flow_manager = repairs_flow_manager(hass)
+    issue_id = auth_issue_id(entry.entry_id)
+    # HA < 2026.x reads issue_id from data, newer versions from context: pass both
     result = await flow_manager.async_init(
-        DOMAIN, context={"issue_id": auth_issue_id(entry.entry_id)}
+        DOMAIN, context={"issue_id": issue_id}, data={"issue_id": issue_id}
     )
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "confirm"
 
